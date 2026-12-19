@@ -1,0 +1,16 @@
+{
+  "name": "dashboard-application-pro",
+  "version": "1.0.0",
+  "description": "Central Dashboard Application Pro",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.1",
+    "express-session": "^1.18.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

@@ -1,0 +1,521 @@
+
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <title>Central Dashboard Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: Arial, sans-serif; }
+    .dash-card { transition: all .2s ease; }
+    .dash-card:hover { transform: translateY(-3px); }
+    .dash-card.disabled { opacity: .35; pointer-events: none; }
+  </style>
+</head>
+
+<body class="min-h-screen bg-slate-950 text-slate-100">
+
+<header class="border-b border-slate-800 bg-slate-900 sticky top-0 z-20">
+  <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center font-bold">MP</div>
+      <div>
+        <h1 class="font-bold text-lg">Central Dashboard Portal</h1>
+        <p id="currentUserLabel" class="text-xs text-slate-400">Loading account...</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <button id="openPasswordModalBtn"
+        class="hidden px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-sm font-semibold">
+        Account Settings
+      </button>
+      <button id="logoutBtn"
+        class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-sm font-semibold">
+        Logout
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 py-8">
+
+  <section class="mb-7">
+    <h2 class="text-2xl font-bold">Dashboard Navigation</h2>
+    <p class="text-sm text-slate-400 mt-1">
+      အသုံးပြုခွင့်ရှိသော Dashboard ကို ရွေးချယ်ဝင်ရောက်ပါ။
+    </p>
+    <div id="rolePermissionNote"
+      class="mt-3 inline-block text-xs text-slate-300 bg-slate-900 border border-slate-800 rounded-lg px-3 py-2">
+      Checking permissions...
+    </div>
+  </section>
+
+  <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+
+    <a href="/Customer_Relation_Dashboard%20(pro).html"
+       data-dept="CRM"
+       class="dash-card rounded-2xl bg-slate-900 border border-slate-800 hover:border-indigo-500 p-6">
+      <span class="text-xs text-indigo-300 font-semibold">DASHBOARD 01</span>
+      <h3 class="text-lg font-bold mt-3">Customer Relation</h3>
+      <p class="text-sm text-slate-400 mt-2">Customer Relationship & Property Department</p>
+      <p class="text-indigo-400 text-sm mt-5">Open Dashboard →</p>
+    </a>
+
+    <a href="/HRD_Dashboard%20(pro).html"
+       data-dept="HR"
+       class="dash-card rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500 p-6">
+      <span class="text-xs text-emerald-300 font-semibold">DASHBOARD 02</span>
+      <h3 class="text-lg font-bold mt-3">HR Dashboard</h3>
+      <p class="text-sm text-slate-400 mt-2">Human Resources Department</p>
+      <p class="text-emerald-400 text-sm mt-5">Open Dashboard →</p>
+    </a>
+
+    <a href="/MD_Office_Dashboard%20(pro).html"
+       data-dept="MD"
+       class="dash-card rounded-2xl bg-slate-900 border border-slate-800 hover:border-amber-500 p-6">
+      <span class="text-xs text-amber-300 font-semibold">DASHBOARD 03</span>
+      <h3 class="text-lg font-bold mt-3">MD Office Dashboard</h3>
+      <p class="text-sm text-slate-400 mt-2">MD Office and Management Overview</p>
+      <p class="text-amber-400 text-sm mt-5">Open Dashboard →</p>
+    </a>
+
+    <a href="/account_finance_operations_dashboard%20(pro).html"
+       data-dept="FINANCE"
+       class="dash-card rounded-2xl bg-slate-900 border border-slate-800 hover:border-cyan-500 p-6">
+      <span class="text-xs text-cyan-300 font-semibold">DASHBOARD 04</span>
+      <h3 class="text-lg font-bold mt-3">Finance Operations</h3>
+      <p class="text-sm text-slate-400 mt-2">Finance and Account Operations</p>
+      <p class="text-cyan-400 text-sm mt-5">Open Dashboard →</p>
+    </a>
+
+    <a href="/Administration_Dashboard%20(pro).html"
+       data-dept="ADMIN"
+       class="dash-card rounded-2xl bg-slate-900 border border-slate-800 hover:border-purple-500 p-6">
+      <span class="text-xs text-purple-300 font-semibold">DASHBOARD 05</span>
+      <h3 class="text-lg font-bold mt-3">Administration Dashboard</h3>
+      <p class="text-sm text-slate-400 mt-2">Administration Department</p>
+      <p class="text-purple-400 text-sm mt-5">Open Dashboard →</p>
+    </a>
+
+    <a href="/MD_Office_Meeting%20(pro).html"
+       data-dept="MD"
+       class="dash-card rounded-2xl bg-slate-900 border border-slate-800 hover:border-orange-500 p-6">
+      <span class="text-xs text-orange-300 font-semibold">DASHBOARD 06</span>
+      <h3 class="text-lg font-bold mt-3">MD Office Meeting</h3>
+      <p class="text-sm text-slate-400 mt-2">Meeting Records and Follow-up</p>
+      <p class="text-orange-400 text-sm mt-5">Open Dashboard →</p>
+    </a>
+
+    <a href="/Payment_Dashboard%20(pro).html"
+       data-dept="PAYMENT"
+       class="dash-card rounded-2xl bg-slate-900 border border-slate-800 hover:border-pink-500 p-6">
+      <span class="text-xs text-pink-300 font-semibold">DASHBOARD 07</span>
+      <h3 class="text-lg font-bold mt-3">Payment Dashboard</h3>
+      <p class="text-sm text-slate-400 mt-2">Payment Department Operations</p>
+      <p class="text-pink-400 text-sm mt-5">Open Dashboard →</p>
+    </a>
+
+  </section>
+</main>
+
+<!-- ACCOUNT SETTINGS -->
+<div id="passwordModal"
+ class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3">
+
+  <div class="w-full max-w-6xl max-h-[90vh] overflow-y-auto bg-white text-slate-900 rounded-2xl p-5">
+
+    <div class="flex items-center justify-between border-b pb-4 mb-4">
+      <div>
+        <h2 class="text-xl font-bold">Account Settings</h2>
+        <p class="text-xs text-slate-500">Management User Management</p>
+      </div>
+      <button id="closePasswordModalBtn"
+        class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300">
+        Close
+      </button>
+    </div>
+
+    <form id="registerAccountForm"
+      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl mb-4">
+
+      <div>
+        <label class="text-xs font-semibold">Username</label>
+        <input id="regUsername" required
+          class="w-full border rounded-lg p-2 text-sm" placeholder="Username">
+      </div>
+
+      <div>
+        <label class="text-xs font-semibold">Name</label>
+        <input id="regName" required
+          class="w-full border rounded-lg p-2 text-sm" placeholder="Full Name">
+      </div>
+
+      <div>
+        <label class="text-xs font-semibold">Role</label>
+        <select id="regRole" class="w-full border rounded-lg p-2 text-sm">
+          <option value="Management">Management</option>
+          <option value="HOD">HOD</option>
+          <option value="Staff" selected>Staff</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="text-xs font-semibold">Department</label>
+        <select id="regDept" class="w-full border rounded-lg p-2 text-sm">
+          <option value="ALL">ALL</option>
+          <option value="MD Office">MD Office</option>
+          <option value="Customer Relationship & Property">Customer Relationship & Property</option>
+          <option value="HR Department">HR Department</option>
+          <option value="Finance">Finance</option>
+          <option value="Administration">Administration</option>
+          <option value="Payment">Payment</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="text-xs font-semibold">Password</label>
+        <input id="regPassword" type="password" required
+          class="w-full border rounded-lg p-2 text-sm" placeholder="Password">
+      </div>
+
+      <div>
+        <label class="text-xs font-semibold">Access</label>
+        <select id="regAccess" class="w-full border rounded-lg p-2 text-sm">
+          <option value="true">ON</option>
+          <option value="false">OFF</option>
+        </select>
+      </div>
+
+      <div class="flex items-end">
+        <button type="submit"
+          class="w-full bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg p-2 text-sm font-bold">
+          + Register User
+        </button>
+      </div>
+    </form>
+
+    <div id="pwStatus" class="hidden rounded-lg p-3 text-sm mb-3"></div>
+
+    <div class="overflow-x-auto border rounded-xl">
+      <table class="w-full text-xs text-left">
+        <thead class="bg-slate-100">
+          <tr>
+            <th class="p-3">Username</th>
+            <th class="p-3">Name</th>
+            <th class="p-3">Role</th>
+            <th class="p-3">Department</th>
+            <th class="p-3">New Password</th>
+            <th class="p-3">Access</th>
+            <th class="p-3">Action</th>
+          </tr>
+        </thead>
+        <tbody id="usersTableBody"></tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let currentUser = null;
+let usersCache = [];
+
+function isManagementUser(user) {
+  return user && String(user.role || '').toLowerCase() === 'management';
+}
+
+function normalizeDepartment(dept) {
+  const d = String(dept || '').toLowerCase().trim();
+
+  if (d === 'all') return 'ALL';
+  if (d.includes('customer') || d.includes('crm') || d.includes('property')) return 'CRM';
+  if (d === 'hr' || d.includes('human resource')) return 'HR';
+  if (d.includes('md office') || d === 'md') return 'MD';
+  if (d.includes('finance') || d.includes('account')) return 'FINANCE';
+  if (d.includes('admin')) return 'ADMIN';
+  if (d.includes('payment')) return 'PAYMENT';
+
+  return d.toUpperCase();
+}
+
+function applyPortalPermissions() {
+  if (!currentUser) return;
+
+  const role = String(currentUser.role || 'Staff');
+  const dept = normalizeDepartment(currentUser.department || 'ALL');
+  const management = isManagementUser(currentUser);
+
+  document.getElementById('openPasswordModalBtn')
+    .classList.toggle('hidden', !management);
+
+  document.getElementById('rolePermissionNote').textContent =
+    management
+      ? 'Management: Dashboard ၇ ခုလုံး အသုံးပြုခွင့်ရှိသည်။ Account Settings စီမံနိုင်သည်။'
+      : role + ': မိမိ Department Dashboard ကိုသာ အသုံးပြုနိုင်သည်။';
+
+  document.querySelectorAll('.dash-card').forEach(card => {
+    const cardDept = card.dataset.dept;
+    const allowed = management || dept === cardDept;
+    card.classList.toggle('disabled', !allowed);
+    card.classList.toggle('hidden', !allowed);
+  });
+}
+
+async function loadMe() {
+  try {
+    const res = await fetch('/api/me', { cache: 'no-store' });
+
+    if (!res.ok) {
+      location.replace('/login.html');
+      return;
+    }
+
+    const data = await res.json();
+    if (!data.user) {
+      location.replace('/login.html');
+      return;
+    }
+
+    currentUser = data.user;
+
+    const department = currentUser.department || 'ALL';
+
+    document.getElementById('currentUserLabel').textContent =
+      'Logged in as: ' + currentUser.username +
+      ' | ' + currentUser.role +
+      ' | ' + department;
+
+    applyPortalPermissions();
+
+  } catch (error) {
+    console.error('Account loading error:', error);
+    document.getElementById('currentUserLabel').textContent =
+      'Unable to load account information.';
+  }
+}
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function showPwStatus(message, success) {
+  const el = document.getElementById('pwStatus');
+  el.textContent = message || (success ? 'Success' : 'Request failed');
+  el.className = 'rounded-lg p-3 text-sm mb-3 ' +
+    (success
+      ? 'bg-emerald-100 text-emerald-800'
+      : 'bg-rose-100 text-rose-800');
+}
+
+async function loadUsersList() {
+  if (!isManagementUser(currentUser)) return;
+
+  try {
+    const res = await fetch('/api/users', { cache: 'no-store' });
+    const data = await res.json();
+
+    if (!res.ok) {
+      showPwStatus(data.error || 'Unable to load users.', false);
+      return;
+    }
+
+    usersCache = data.users || [];
+    const tbody = document.getElementById('usersTableBody');
+    tbody.innerHTML = '';
+
+    usersCache.forEach((user, i) => {
+      const self = user.username.toLowerCase() ===
+        currentUser.username.toLowerCase();
+
+      const tr = document.createElement('tr');
+      tr.className = 'border-t hover:bg-slate-50';
+
+      tr.innerHTML = `
+        <td class="p-3 font-semibold">${escapeHtml(user.username)}</td>
+        <td class="p-3">
+          <input id="row-name-${i}" value="${escapeHtml(user.name || '')}"
+            class="w-28 border rounded p-1.5">
+        </td>
+        <td class="p-3">
+          <select id="row-role-${i}" class="border rounded p-1.5">
+            ${['Management','HOD','Staff'].map(r =>
+              `<option value="${r}" ${user.role === r ? 'selected' : ''}>${r}</option>`
+            ).join('')}
+          </select>
+        </td>
+        <td class="p-3">
+          <select id="row-dept-${i}" class="border rounded p-1.5">
+            ${['ALL','MD Office','Customer Relationship & Property','HR Department','Finance','Administration','Payment'].map(d =>
+              `<option value="${escapeHtml(d)}" ${user.department === d ? 'selected' : ''}>${escapeHtml(d)}</option>`
+            ).join('')}
+          </select>
+        </td>
+        <td class="p-3">
+          <input id="row-pass-${i}" type="password"
+            placeholder="New password" class="w-28 border rounded p-1.5">
+        </td>
+        <td class="p-3">
+          <select id="row-access-${i}" class="border rounded p-1.5">
+            <option value="true" ${user.enabled !== false ? 'selected' : ''}>ON</option>
+            <option value="false" ${user.enabled === false ? 'selected' : ''}>OFF</option>
+          </select>
+        </td>
+        <td class="p-3 whitespace-nowrap">
+          <button onclick="saveRowUser(${i})"
+            class="bg-indigo-600 text-white rounded px-3 py-1.5">Save</button>
+          ${!self ? `<button onclick="deleteRowUser(${i})"
+            class="bg-rose-600 text-white rounded px-3 py-1.5">Delete</button>` : ''}
+        </td>
+      `;
+
+      tbody.appendChild(tr);
+    });
+
+  } catch (error) {
+    showPwStatus('Unable to load users: ' + error.message, false);
+  }
+}
+
+window.saveRowUser = async function(i) {
+  const user = usersCache[i];
+  if (!user) return;
+
+  const body = {
+    username: user.username,
+    name: document.getElementById('row-name-' + i).value.trim(),
+    role: document.getElementById('row-role-' + i).value,
+    department: document.getElementById('row-dept-' + i).value,
+    enabled: document.getElementById('row-access-' + i).value === 'true',
+    newPassword: document.getElementById('row-pass-' + i).value
+  };
+
+  try {
+    const res = await fetch('/api/users/password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+
+    const data = await res.json();
+    showPwStatus(data.message || data.error, res.ok);
+    if (res.ok) await loadUsersList();
+
+  } catch (error) {
+    showPwStatus(error.message, false);
+  }
+};
+
+window.deleteRowUser = async function(i) {
+  const user = usersCache[i];
+  if (!user || !confirm('Delete user ' + user.username + '?')) return;
+
+  try {
+    const res = await fetch('/api/users/' + encodeURIComponent(user.username), {
+      method: 'DELETE'
+    });
+
+    const data = await res.json();
+    showPwStatus(data.message || data.error, res.ok);
+    if (res.ok) await loadUsersList();
+
+  } catch (error) {
+    showPwStatus(error.message, false);
+  }
+};
+
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+  try {
+    await fetch('/api/logout', { method: 'POST' });
+  } finally {
+    location.replace('/login.html');
+  }
+});
+
+const modal = document.getElementById('passwordModal');
+
+document.getElementById('openPasswordModalBtn')
+  .addEventListener('click', async () => {
+    if (!isManagementUser(currentUser)) return;
+    modal.classList.remove('hidden');
+    document.getElementById('pwStatus').classList.add('hidden');
+    await loadUsersList();
+  });
+
+document.getElementById('closePasswordModalBtn')
+  .addEventListener('click', () => modal.classList.add('hidden'));
+
+document.getElementById('registerAccountForm')
+  .addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!isManagementUser(currentUser)) return;
+
+    const body = {
+      username: document.getElementById('regUsername').value.trim(),
+      name: document.getElementById('regName').value.trim(),
+      role: document.getElementById('regRole').value,
+      department: document.getElementById('regDept').value,
+      newPassword: document.getElementById('regPassword').value,
+      enabled: document.getElementById('regAccess').value === 'true'
+    };
+
+    try {
+      const res = await fetch('/api/users/password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+
+      const data = await res.json();
+      showPwStatus(data.message || data.error, res.ok);
+
+      if (res.ok) {
+        event.target.reset();
+        await loadUsersList();
+      }
+
+    } catch (error) {
+      showPwStatus(error.message, false);
+    }
+  });
+
+(function enableAccountAutoSync() {
+  if (!window.EventSource) return;
+
+  const stream = new EventSource('/api/stream');
+
+  stream.onmessage = async event => {
+    try {
+      const message = JSON.parse(event.data || '{}');
+
+      if (message.type !== 'settings-updated') return;
+
+      await loadMe();
+
+      if (!isManagementUser(currentUser)) {
+        modal.classList.add('hidden');
+        return;
+      }
+
+      if (!modal.classList.contains('hidden')) {
+        await loadUsersList();
+      }
+
+    } catch (error) {
+      console.error('Account sync error:', error);
+    }
+  };
+})();
+
+loadMe();
+</script>
+
+</body>
+</html>

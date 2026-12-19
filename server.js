@@ -151,13 +151,23 @@ function normalizeDashboardKey(rawKey) {
 // --------------------------------------------------
 
 function getDepartmentType(department) {
-  const dept = normalizeDepartmentKey(department);
+  let dept = normalizeDepartmentKey(department);
+
+  // Remove common department suffixes.
+  // Example: HR Department -> hr
+  // Example: Finance Dept -> finance
+  dept = dept.replace(/department$/, '');
+  dept = dept.replace(/dept$/, '');
 
   // Customer Relation / CRM Department
   if (
-    dept === 'crm' ||
-    dept === 'customerrelation' ||
-    dept === 'customerrelations' ||
+    [
+      'crm',
+      'customerrelation',
+      'customerrelations',
+      'customerrelationship',
+      'customerrelationships'
+    ].includes(dept) ||
     dept.includes('property')
   ) {
     return 'crm';
@@ -165,57 +175,63 @@ function getDepartmentType(department) {
 
   // MD Office Department
   if (
-    dept === 'md' ||
-    dept === 'mdoffice'
+    ['md', 'mdoffice'].includes(dept)
   ) {
     return 'md';
   }
 
   // Human Resources Department
   if (
-    dept === 'hr' ||
-    dept === 'hrd' ||
-    dept === 'humanresource' ||
-    dept === 'humanresources'
+    [
+      'hr',
+      'hrd',
+      'humanresource',
+      'humanresources',
+      'humanresourcedevelopment'
+    ].includes(dept)
   ) {
     return 'hr';
   }
 
   // Administration Department
   if (
-    dept === 'administration' ||
-    dept === 'admin'
+    ['administration', 'admin'].includes(dept)
   ) {
     return 'administration';
   }
 
   // Finance Department
   if (
-    dept === 'finance' ||
-    dept === 'accountfinance' ||
-    dept === 'accountfinanceoperations' ||
-    dept === 'accounting' ||
-    dept === 'accounts'
+    [
+      'finance',
+      'accountfinance',
+      'accountfinanceoperations',
+      'accounting',
+      'accounts',
+      'account',
+      'accountingfinance'
+    ].includes(dept)
   ) {
     return 'finance';
   }
 
   // Payment Department
-  if (dept === 'payment' || dept === 'payments') {
+  if (
+    ['payment', 'payments'].includes(dept)
+  ) {
     return 'payment';
   }
 
-  // MD Office Meeting Department, if explicitly assigned
+  // MD Office Meeting Department
   if (
-    dept === 'mdmeeting' ||
-    dept === 'mdofficemeeting'
+    ['mdmeeting', 'mdofficemeeting'].includes(dept)
   ) {
     return 'mdMeeting';
   }
 
+  // Management / All Departments
   if (
-    dept === 'all' ||
-    dept === 'management'
+    ['all', 'management'].includes(dept)
   ) {
     return 'all';
   }

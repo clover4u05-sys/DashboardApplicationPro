@@ -93,6 +93,7 @@
       color: #ffffff;
     }
   </style>
+  <script src="/dashboard-sync.js"></script>
 </head>
 <body class="antialiased">
   <!-- MD Presentation Mode Banner -->
@@ -1620,11 +1621,24 @@
       return cleaned;
     }
 
-    function persist() {
-      localStorage.setItem('hrOperationsDashboard_v3', JSON.stringify(data));
-      updateStorage();
-      render();
-    }
+  
+function persist() {
+  localStorage.setItem('hrOperationsDashboard_v3', JSON.stringify(data));
+
+  updateStorage();
+  render();
+
+  if (window.DashboardSync) {
+    window.DashboardSync.save('hr', data)
+      .catch(err => {
+        console.error('HRD server sync failed:', err);
+        toast('Server Sync Failed: ' + err.message);
+      });
+  } else {
+    console.error('DashboardSync is not loaded.');
+  }
+}
+
 
     function updateStorage() {
       let n = new Blob([JSON.stringify(data)]).size;
@@ -3877,6 +3891,67 @@ fetch('/api/me', {
   .catch(error => {
     console.error('Dashboard Portal permission check failed:', error);
   });
+  
+// ======================================
+// HRD SERVER AUTO SYNC
+// ======================================
+
+(async function initializeHRDSync() {
+  if (!window.DashboardSync) {
+    console.error('DashboardSync not loaded.');
+    toast('Dashboard Sync is not loaded.');
+    return;
+  }
+
+  // Load data from server
+  try {
+    const result = await window.DashboardSync.load('hr');
+
+    if (result.data && typeof result.data === 'object') {
+      data = sanitizeDataObject(result.data);
+
+      localStorage.setItem(
+        'hrOperationsDashboard_v3',
+        JSON.stringify(data)
+      );
+
+      updateStorage();
+      render();
+
+      console.log('HRD data loaded from server.');
+    } else {
+      // No server data: upload existing browser data
+      await window.DashboardSync.save('hr', data);
+      console.log('Existing HRD data uploaded.');
+    }
+  } catch (error) {
+    console.error('HRD server load failed:', error);
+    toast('HRD Server Load Failed: ' + error.message);
+  }
+
+  // Listen for updates from other browsers
+  window.DashboardSync.subscribe('hr', async function () {
+    try {
+      const result = await window.DashboardSync.load('hr');
+
+      if (result.data && typeof result.data === 'object') {
+        data = sanitizeDataObject(result.data);
+
+        localStorage.setItem(
+          'hrOperationsDashboard_v3',
+          JSON.stringify(data)
+        );
+
+        updateStorage();
+        render();
+
+        toast('HRD data synchronized.');
+      }
+    } catch (error) {
+      console.error('HRD live sync failed:', error);
+    }
+  });
+})();
 
   </script>
 </body></html>

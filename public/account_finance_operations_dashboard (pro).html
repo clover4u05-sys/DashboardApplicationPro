@@ -3005,42 +3005,79 @@ function persist() {
       return xOrStatus !== 'Settled' && xOrStatus !== 'Closed' && xOrStatus !== 'Resolved';
     }
 
-    function toggleIncidentClosed(id, checked) {
-      const idx = data.incidents.findIndex(r => r.id === id);
-      if (idx < 0) return;
-      data.incidents[idx].isClosed = Boolean(checked);
-      data.incidents[idx].status = checked ? 'Settled' : 'Open';
-      if (!checked) {
-        data.incidents[idx].actualCost = null;
-      }
-      localStorage.setItem('accountFinanceDashboard', JSON.stringify(data));
-      updateStorage();
-      renderSplitAssetsAndIncidents();
-      renderExecutive();
-      if (!document.getElementById('view-reports').classList.contains('hidden')) renderFinancialReports();
-      if (checked) {
-        const inp = document.getElementById('inc-actual-input-' + id);
-        if (inp) inp.focus();
-      }
-      toast(checked ? 'Settled enabled — enter Settled/Paid Amount' : 'Reopened as Open/Overdue');
-    }
+   // Save AR/AP incident changes to the shared server database.
+function saveFinanceIncidentToServer() {
+  if (!window.DashboardSync) {
+    console.error('DashboardSync is not loaded.');
+    toast('Dashboard Sync is not loaded.');
+    return;
+  }
 
-    function updateIncidentActualInTable(id, rawVal) {
-      const idx = data.incidents.findIndex(r => r.id === id);
-      if (idx < 0) return;
-      if (!isIncidentRowClosed(data.incidents[idx])) return;
-      const trimmed = String(rawVal ?? '').trim();
-      const parsed = trimmed === '' ? null : Math.max(0, Number(trimmed));
-      data.incidents[idx].actualCost = (parsed !== null && Number.isFinite(parsed)) ? parsed : null;
-      localStorage.setItem('accountFinanceDashboard', JSON.stringify(data));
-      updateStorage();
-      const diffCell = document.getElementById('inc-diff-cell-' + id);
-      if (diffCell) {
-        diffCell.innerHTML = formatCostDiff(data.incidents[idx].estimateCost, data.incidents[idx].actualCost);
-      }
-      renderExecutive();
-    }
+  window.DashboardSync.save('finance', data).catch(error => {
+    console.error('Finance incident server sync failed:', error);
+    toast('Finance Server Sync Failed: ' + error.message);
+  });
+}
 
+function toggleIncidentClosed(id, checked) {
+  const idx = data.incidents.findIndex(r => r.id === id);
+  if (idx < 0) return;
+
+  data.incidents[idx].isClosed = Boolean(checked);
+  data.incidents[idx].status = checked ? 'Settled' : 'Open';
+
+  if (!checked) {
+    data.incidents[idx].actualCost = null;
+  }
+
+  localStorage.setItem('accountFinanceDashboard', JSON.stringify(data));
+  updateStorage();
+
+  saveFinanceIncidentToServer();
+
+  renderSplitAssetsAndIncidents();
+  renderExecutive();
+
+  const reportsView = document.getElementById('view-reports');
+  if (reportsView && !reportsView.classList.contains('hidden')) {
+    renderFinancialReports();
+  }
+
+  if (checked) {
+    const inp = document.getElementById('inc-actual-input-' + id);
+    if (inp) inp.focus();
+  }
+
+  toast(checked ? 'Settled enabled — enter Settled/Paid Amount' : 'Reopened as Open/Overdue');
+}
+
+function updateIncidentActualInTable(id, rawVal) {
+  const idx = data.incidents.findIndex(r => r.id === id);
+  if (idx < 0) return;
+
+  if (!isIncidentRowClosed(data.incidents[idx])) return;
+
+  const trimmed = String(rawVal ?? '').trim();
+  const parsed = trimmed === '' ? null : Math.max(0, Number(trimmed));
+
+  data.incidents[idx].actualCost =
+    (parsed !== null && Number.isFinite(parsed)) ? parsed : null;
+
+  localStorage.setItem('accountFinanceDashboard', JSON.stringify(data));
+  updateStorage();
+
+  saveFinanceIncidentToServer();
+
+  const diffCell = document.getElementById('inc-diff-cell-' + id);
+  if (diffCell) {
+    diffCell.innerHTML = formatCostDiff(
+      data.incidents[idx].estimateCost,
+      data.incidents[idx].actualCost
+    );
+  }
+
+  renderExecutive();
+}
     function formatCostDiff(est, act) {
       if (act === null || act === undefined || !Number.isFinite(Number(act))) return '<span class="text-slate-400">—</span>';
       const diff = (Number(est) || 0) - Number(act);
@@ -3096,7 +3133,7 @@ function persist() {
                 ${closed ? '' : 'disabled'}
                 value="${esc(actVal)}"
                 placeholder="${closed ? 'Enter settled' : 'Check Settled'}"
-                oninput="updateIncidentActualInTable('${x.id}', this.value)" />
+                onchange="updateIncidentActualInTable('${x.id}', this.value)"
             </td>
             <td class="p-2.5" id="inc-diff-cell-${x.id}">${closed ? formatCostDiff(x.estimateCost, x.actualCost) : '<span class="text-slate-400">—</span>'}</td>
             <td class="p-2.5 whitespace-nowrap">${actions('incidents', x.id)}</td>

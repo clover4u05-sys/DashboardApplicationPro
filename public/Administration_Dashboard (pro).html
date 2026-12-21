@@ -2005,25 +2005,49 @@
       return xOrStatus !== 'Closed' && xOrStatus !== 'Resolved';
     }
 
-    function toggleIncidentClosed(id, checked) {
-      const idx = data.incidents.findIndex(r => r.id === id);
-      if (idx < 0) return;
-      data.incidents[idx].isClosed = Boolean(checked);
-      data.incidents[idx].status = checked ? 'Closed' : 'Issue';
-      if (!checked) {
-        data.incidents[idx].actualCost = null;
-      }
-      localStorage.setItem('adminDutyDashboard', JSON.stringify(data));
-      updateStorage();
-      renderSplitAssetsAndIncidents();
-      renderExecutive();
-      if (checked) {
-        const inp = document.getElementById('inc-actual-input-' + id);
-        if (inp) inp.focus();
-      }
-      toast(checked ? 'Closed enabled — enter Actual Cost' : 'Reopened as Issue');
-    }
+  // ======================================
+// ADMIN INCIDENT SERVER SYNC
+// ======================================
+function saveAdministrationToServer() {
+  if (!window.DashboardSync) {
+    console.error('DashboardSync is not loaded.');
+    toast('Dashboard Sync is not loaded.');
+    return;
+  }
 
+  window.DashboardSync.save('administration', data).catch(error => {
+    console.error('Administration sync failed:', error);
+    toast('Administration Sync Failed: ' + error.message);
+  });
+}
+
+function toggleIncidentClosed(id, checked) {
+  const idx = data.incidents.findIndex(r => r.id === id);
+  if (idx < 0) return;
+
+  data.incidents[idx].isClosed = Boolean(checked);
+  data.incidents[idx].status = checked ? 'Closed' : 'Issue';
+
+  if (!checked) {
+    data.incidents[idx].actualCost = null;
+  }
+
+  localStorage.setItem('adminDutyDashboard', JSON.stringify(data));
+  updateStorage();
+
+  // Save Closed / Reopened status to server
+  saveAdministrationToServer();
+
+  renderSplitAssetsAndIncidents();
+  renderExecutive();
+
+  if (checked) {
+    const inp = document.getElementById('inc-actual-input-' + id);
+    if (inp) inp.focus();
+  }
+
+  toast(checked ? 'Closed enabled — enter Actual Cost' : 'Reopened as Issue');
+}
     function updateIncidentActualInTable(id, rawVal) {
       const idx = data.incidents.findIndex(r => r.id === id);
       if (idx < 0) return;
@@ -3195,6 +3219,55 @@ fetch('/api/me', {
         render();
 
         toast('Administration data synchronized.');
+      }
+    } catch (error) {
+      console.error('Administration live sync failed:', error);
+    }
+  });
+})();
+  // ======================================
+// ADMINISTRATION SERVER AUTO SYNC
+// ======================================
+
+(async function initializeAdministrationSync() {
+  if (!window.DashboardSync) {
+    console.error('DashboardSync is not loaded.');
+    toast('Dashboard Sync is not loaded.');
+    return;
+  }
+
+  try {
+    const result = await window.DashboardSync.load('administration');
+
+    if (result.data && typeof result.data === 'object') {
+      localStorage.setItem(
+        'adminDutyDashboard',
+        JSON.stringify(result.data)
+      );
+
+      data = load();
+      updateStorage();
+      render();
+    } else {
+      await window.DashboardSync.save('administration', data);
+    }
+  } catch (error) {
+    console.error('Administration server load failed:', error);
+  }
+
+  window.DashboardSync.subscribe('administration', async function () {
+    try {
+      const result = await window.DashboardSync.load('administration');
+
+      if (result.data && typeof result.data === 'object') {
+        localStorage.setItem(
+          'adminDutyDashboard',
+          JSON.stringify(result.data)
+        );
+
+        data = load();
+        updateStorage();
+        render();
       }
     } catch (error) {
       console.error('Administration live sync failed:', error);

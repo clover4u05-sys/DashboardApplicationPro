@@ -2057,6 +2057,7 @@ function toggleIncidentClosed(id, checked) {
       data.incidents[idx].actualCost = (parsed !== null && Number.isFinite(parsed)) ? parsed : null;
       localStorage.setItem('adminDutyDashboard', JSON.stringify(data));
       updateStorage();
+      saveAdministrationToServer();
       // Update Diff cell in-place so typing isn't interrupted
       const diffCell = document.getElementById('inc-diff-cell-' + id);
       if (diffCell) {

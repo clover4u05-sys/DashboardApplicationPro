@@ -141,9 +141,23 @@ function isManagement(user) {
   return Boolean(user && normalizeRole(user.role) === 'Management');
 }
 
+
 function normalizeDashboardKey(rawKey) {
-  const key = String(rawKey || '').trim().toLowerCase();
-  return DATA_KEY_ALIASES[key] || null;
+  const k = String(rawKey || '').trim().toLowerCase();
+
+  if (k === 'md' || k === 'md_dashboard' || k === 'mdoffice' || k === 'md_office') return 'md';
+
+  if (k === 'crm' || k === 'crm_dashboard' || k === 'customer_relation' || k === 'customerrelation') return 'crm';
+
+  if (k === 'hr' || k === 'hr_dashboard' || k === 'hrd') return 'hr';
+
+  if (
+    k === 'administration' ||
+    k === 'admin' ||
+    k === 'administration_dashboard'
+  ) return 'administration';
+
+  return null;
 }
 
 // --------------------------------------------------

@@ -1625,8 +1625,10 @@
         return sanitizeDashboardData(blank());
       }
     }
+  let crmLocalChangeVersion = 0;
+function persist() {
+  crmLocalChangeVersion++;
 
- function persist() {
   sanitizeDashboardData(data);
 
   try {
@@ -4502,7 +4504,6 @@ fetch('/api/me', {
   .catch(error => {
     console.error('Dashboard Portal permission check failed:', error);
   });
-  
 // ======================================
 // CUSTOMER RELATION SERVER AUTO SYNC
 // ======================================
@@ -4514,27 +4515,37 @@ fetch('/api/me', {
     return;
   }
 
-  // Load data from server
+  // Load data from server safely
   try {
+    const versionAtStart = crmLocalChangeVersion;
     const result = await window.DashboardSync.load('crm');
 
     if (result.data && typeof result.data === 'object') {
-      data = load(result.data);
 
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(data)
-      );
+      // If user saved data while server was loading,
+      // preserve local changes and upload them.
+      if (crmLocalChangeVersion !== versionAtStart) {
+        await window.DashboardSync.save('crm', data);
+        console.log('CRM local changes preserved and uploaded.');
+      } else {
+        data = load(result.data);
 
-      updateStorage();
-      render();
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify(data)
+        );
 
-      console.log('CRM data loaded from server.');
+        updateStorage();
+        render();
+
+        console.log('CRM data loaded from server.');
+      }
+
     } else {
-      // Server has no data: upload existing browser data
       await window.DashboardSync.save('crm', data);
       console.log('Existing CRM data uploaded to server.');
     }
+
   } catch (error) {
     console.error('CRM server load failed:', error);
     toast('CRM Server Load Failed: ' + error.message);
@@ -4543,7 +4554,14 @@ fetch('/api/me', {
   // Listen for updates from other browsers
   window.DashboardSync.subscribe('crm', async function () {
     try {
+      const versionAtStart = crmLocalChangeVersion;
       const result = await window.DashboardSync.load('crm');
+
+      // Do not overwrite newer local changes
+      if (crmLocalChangeVersion !== versionAtStart) {
+        console.log('CRM sync skipped: newer local changes exist.');
+        return;
+      }
 
       if (result.data && typeof result.data === 'object') {
         data = load(result.data);
@@ -4556,14 +4574,15 @@ fetch('/api/me', {
         updateStorage();
         render();
 
-        toast('CRM data synchronized.');
+        console.log('CRM data synchronized.');
       }
+
     } catch (error) {
       console.error('CRM live sync failed:', error);
     }
   });
-})();
 
+})();
   </script>
 </body>
 </html>

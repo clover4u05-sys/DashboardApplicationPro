@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="/dashboard-sync.js"></script>
   <style>
     body { font-family: 'Inter', sans-serif; background: #F8FAFC; color: #0F172A; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -1472,14 +1473,25 @@
     let data = loadInitialData();
 
     function persist() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      } catch (err) {
-        console.warn('Unable to save to localStorage:', err);
-      }
-      updateStorage();
-      render();
-    }
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (err) {
+    console.warn('Unable to save to localStorage:', err);
+  }
+
+  updateStorage();
+  render();
+
+  if (window.DashboardSync) {
+    window.DashboardSync.save('md', data)
+      .catch(err => {
+        console.error('Server sync failed:', err);
+        toast('Server Sync Failed: ' + err.message);
+      });
+  } else {
+    console.error('DashboardSync is not loaded.');
+  }
+}
 
     function updateStorage() {
       try {
@@ -3239,7 +3251,58 @@ fetch('/api/me', {
   .catch(error => {
     console.error('Dashboard Portal permission check failed:', error);
   });
+ // ======================================
+// MD OFFICE SERVER AUTO SYNC
+// ======================================
 
+(async function initializeMDSync() {
+  if (!window.DashboardSync) {
+    console.error('DashboardSync not loaded.');
+    return;
+  }
+
+  // Load data from server
+  try {
+    const result = await window.DashboardSync.load('md');
+
+    if (result.data) {
+      data = sanitizeDataObject(result.data);
+
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(data)
+      );
+
+      updateStorage();
+      render();
+    }
+  } catch (error) {
+    console.error('MD Office server load failed:', error);
+    toast('Unable to load server data.');
+  }
+
+  // Listen for updates from other browsers
+  window.DashboardSync.subscribe('md', async function () {
+    try {
+      const result = await window.DashboardSync.load('md');
+
+      if (result.data) {
+        data = sanitizeDataObject(result.data);
+
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify(data)
+        );
+
+        updateStorage();
+        render();
+        toast('Dashboard data synchronized.');
+      }
+    } catch (error) {
+      console.error('MD Office sync update failed:', error);
+    }
+  });
+})();
 </script>
 </body>
 </html>

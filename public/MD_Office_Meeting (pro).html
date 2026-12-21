@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="/dashboard-sync.js"></script>
   <style>
     body { font-family: 'Inter', sans-serif; background: #F8FAFC; color: #0F172A; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -2499,14 +2500,27 @@
         .replace(/'/g, '&#39;');
     }
 
-    function persist() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      } catch (e) {
-        console.warn('Persist failed:', e);
-      }
-      updateStorage();
-    }
+  
+function persist() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (e) {
+    console.warn('Persist failed:', e);
+  }
+
+  updateStorage();
+
+  if (window.DashboardSync) {
+    window.DashboardSync.save('mdMeeting', data)
+      .catch(err => {
+        console.error('MD Meeting server sync failed:', err);
+        toast('Server Sync Failed: ' + err.message);
+      });
+  } else {
+    console.error('DashboardSync is not loaded.');
+  }
+}
+
 
     function updateStorage() {
       const el = document.getElementById('storage');
@@ -7209,6 +7223,66 @@ fetch('/api/me', {
   .catch(error => {
     console.error('Dashboard Portal permission check failed:', error);
   });
+  
+// ======================================
+// MD OFFICE MEETING SERVER AUTO SYNC
+// ======================================
+
+(async function initializeMDMeetingSync() {
+  if (!window.DashboardSync) {
+    console.error('DashboardSync not loaded.');
+    toast('Dashboard Sync is not loaded.');
+    return;
+  }
+
+  // Load data from server
+  try {
+    const result = await window.DashboardSync.load('mdMeeting');
+
+    if (result.data && typeof result.data === 'object') {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(result.data)
+      );
+
+      data = load();
+
+      updateStorage();
+      render();
+
+      console.log('MD Meeting data loaded from server.');
+    } else {
+      await window.DashboardSync.save('mdMeeting', data);
+      console.log('Existing MD Meeting data uploaded.');
+    }
+  } catch (error) {
+    console.error('MD Meeting server load failed:', error);
+    toast('MD Meeting Server Load Failed: ' + error.message);
+  }
+
+  // Listen for updates from other browsers
+  window.DashboardSync.subscribe('mdMeeting', async function () {
+    try {
+      const result = await window.DashboardSync.load('mdMeeting');
+
+      if (result.data && typeof result.data === 'object') {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify(result.data)
+        );
+
+        data = load();
+
+        updateStorage();
+        render();
+
+        toast('MD Meeting data synchronized.');
+      }
+    } catch (error) {
+      console.error('MD Meeting live sync failed:', error);
+    }
+  });
+})();
 
   </script>
 </body>

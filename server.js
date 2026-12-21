@@ -422,9 +422,9 @@ function resolveDashboardForUser(role, department) {
 
   // Management starts at MD Office.
   // Management can access all seven dashboards.
-  if (cleanRole === 'Management') {
-    return `/${DASHBOARDS.md}`;
-  }
+ if (cleanRole === 'Management') {
+  return '/index.html';
+}
 
   const deptType = getDepartmentType(department);
 

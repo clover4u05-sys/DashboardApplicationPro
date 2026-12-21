@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="/dashboard-sync.js"></script>
   <style>
     body { font-family: 'Inter', 'Noto Sans Myanmar', sans-serif; background: #F8FAFC; color: #0F172A; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -1259,10 +1260,21 @@
     }
 
     function persist() {
-      localStorage.setItem('adminDutyDashboard', JSON.stringify(data));
-      updateStorage();
-      render();
-    }
+  localStorage.setItem('adminDutyDashboard', JSON.stringify(data));
+
+  updateStorage();
+  render();
+
+  if (window.DashboardSync) {
+    window.DashboardSync.save('administration', data)
+      .catch(err => {
+        console.error('Administration server sync failed:', err);
+        toast('Server Sync Failed: ' + err.message);
+      });
+  } else {
+    console.error('DashboardSync is not loaded.');
+  }
+}
 
     function updateStorage() {
       let n = new Blob([JSON.stringify(data)]).size;
@@ -3134,7 +3146,61 @@ fetch('/api/me', {
   .catch(error => {
     console.error('Dashboard Portal permission check failed:', error);
   });
+  // ======================================
+// ADMINISTRATION SERVER AUTO SYNC
+// ======================================
 
+(async function initializeAdministrationSync() {
+  if (!window.DashboardSync) {
+    console.error('DashboardSync not loaded.');
+    return;
+  }
+
+  try {
+    const result = await window.DashboardSync.load('administration');
+
+    if (result.data && typeof result.data === 'object') {
+      localStorage.setItem(
+        'adminDutyDashboard',
+        JSON.stringify(result.data)
+      );
+
+      data = load();
+      updateStorage();
+      render();
+
+      console.log('Administration data loaded from server.');
+    } else {
+      // No server data yet: upload existing browser data.
+      await window.DashboardSync.save('administration', data);
+      console.log('Existing Administration data uploaded.');
+    }
+  } catch (error) {
+    console.error('Administration server load failed:', error);
+    toast('Server Load Failed: ' + error.message);
+  }
+
+  window.DashboardSync.subscribe('administration', async function () {
+    try {
+      const result = await window.DashboardSync.load('administration');
+
+      if (result.data && typeof result.data === 'object') {
+        localStorage.setItem(
+          'adminDutyDashboard',
+          JSON.stringify(result.data)
+        );
+
+        data = load();
+        updateStorage();
+        render();
+
+        toast('Administration data synchronized.');
+      }
+    } catch (error) {
+      console.error('Administration live sync failed:', error);
+    }
+  });
+})();
   </script>
 </body>
 </html>

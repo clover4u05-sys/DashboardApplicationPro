@@ -1667,6 +1667,17 @@ function persist() {
       const el = document.getElementById(id);
       if (el) el.textContent = v;
     }
+    function updateStorage() {
+  try {
+    const bytes = new Blob([
+      localStorage.getItem(STORAGE_KEY) || ''
+    ]).size;
+
+    setText('storage', (bytes / 1024).toFixed(1) + ' KB');
+  } catch (e) {
+    setText('storage', '0.0 KB');
+  }
+}
 
     function val(id) {
       const el = document.getElementById(id);

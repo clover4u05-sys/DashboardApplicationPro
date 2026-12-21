@@ -59,33 +59,49 @@
   }
 
   // LIVE UPDATE FROM OTHER BROWSERS
+  // LIVE UPDATE FROM OTHER BROWSERS
+  // POLLING FALLBACK - CHECK SERVER EVERY 3 SECONDS
   function subscribe(key, callback) {
-    const stream = new EventSource(
-      `${API}/stream`,
-      { withCredentials: true }
-    );
+    let lastUpdatedAt = null;
+    let stopped = false;
+    let checking = false;
 
-    stream.onmessage = function (event) {
+    async function checkForUpdates() {
+      if (stopped || checking) return;
+
+      checking = true;
+
       try {
-        const message = JSON.parse(event.data);
+        const result = await load(key);
 
-        if (
-          message.type === 'data-updated' &&
-          message.key === key
+        if (lastUpdatedAt === null) {
+          lastUpdatedAt = result.updatedAt || null;
+        } else if (
+          result.updatedAt &&
+          result.updatedAt !== lastUpdatedAt
         ) {
-          callback(message);
+          lastUpdatedAt = result.updatedAt;
+          callback({
+            type: 'data-updated',
+            key: key,
+            updatedAt: result.updatedAt,
+            updatedBy: result.updatedBy
+          });
         }
       } catch (error) {
-        console.error('Sync message error:', error);
+        console.warn('Dashboard polling sync failed:', error);
+      } finally {
+        checking = false;
       }
-    };
+    }
 
-    stream.onerror = function (error) {
-      console.warn('Dashboard sync connection interrupted.');
-    };
+    checkForUpdates();
+
+    const timer = setInterval(checkForUpdates, 3000);
 
     return function unsubscribe() {
-      stream.close();
+      stopped = true;
+      clearInterval(timer);
     };
   }
 

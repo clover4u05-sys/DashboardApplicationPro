@@ -1982,7 +1982,7 @@
       <div id="report-editor-body" class="p-4 overflow-y-auto space-y-3 text-xs"></div>
     </div>
   </div>
-
+  <script src="/dashboard-sync.js"></script>
   <script>
     const today = () => new Date().toISOString().slice(0, 10);
 
@@ -2153,16 +2153,19 @@
 
   
 function persist() {
-  localStorage.setItem('accountFinanceDashboard', JSON.stringify(data));
+  localStorage.setItem(
+    'accountFinanceDashboard',
+    JSON.stringify(data)
+  );
 
   updateStorage();
   render();
 
   if (window.DashboardSync) {
     window.DashboardSync.save('finance', data)
-      .catch(err => {
-        console.error('Finance server sync failed:', err);
-        toast('Server Sync Failed: ' + err.message);
+      .catch(error => {
+        console.error('Finance server sync failed:', error);
+        toast('Server Sync Failed: ' + error.message);
       });
   } else {
     console.error('DashboardSync is not loaded.');

@@ -142,23 +142,67 @@ function isManagement(user) {
 }
 
 
+
 function normalizeDashboardKey(rawKey) {
   const k = String(rawKey || '').trim().toLowerCase();
 
-  if (k === 'md' || k === 'md_dashboard' || k === 'mdoffice' || k === 'md_office') return 'md';
+  // MD Office
+  if (
+    k === 'md' ||
+    k === 'md_dashboard' ||
+    k === 'mdoffice' ||
+    k === 'md_office' ||
+    k === 'md-office'
+  ) return 'md';
 
-  if (k === 'crm' || k === 'crm_dashboard' || k === 'customer_relation' || k === 'customerrelation') return 'crm';
+  // Customer Relation
+  if (
+    k === 'crm' ||
+    k === 'crm_dashboard' ||
+    k === 'customer_relation' ||
+    k === 'customerrelation' ||
+    k === 'customer-relation'
+  ) return 'crm';
 
-  if (k === 'hr' || k === 'hr_dashboard' || k === 'hrd') return 'hr';
+  // HRD
+  if (
+    k === 'hr' ||
+    k === 'hr_dashboard' ||
+    k === 'hrd'
+  ) return 'hr';
 
+  // Finance
+  if (
+    k === 'finance' ||
+    k === 'finance_dashboard' ||
+    k === 'account_finance' ||
+    k === 'account_finance_operations'
+  ) return 'finance';
+
+  // Administration
   if (
     k === 'administration' ||
     k === 'admin' ||
-    k === 'administration_dashboard'
+    k === 'administration_dashboard' ||
+    k === 'admin_dashboard'
   ) return 'administration';
+
+  // MD Office Meeting
+  if (
+    k === 'md_meeting' ||
+    k === 'mdmeeting' ||
+    k === 'meeting'
+  ) return 'mdMeeting';
+
+  // Payment
+  if (
+    k === 'payment' ||
+    k === 'payment_dashboard'
+  ) return 'payment';
 
   return null;
 }
+
 
 // --------------------------------------------------
 // DEPARTMENT HELPERS

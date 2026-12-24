@@ -127,18 +127,16 @@
           <span class="text-slate-400">To</span>
           <input type="date" id="to" onchange="customDates()" class="bg-transparent text-white focus:outline-none" />
         </div>
-
-        <button type="button" onclick="updateStorage()" class="hide-in-presentation bg-slate-800 border border-slate-700 text-xs px-3 py-2 rounded-lg" title="LocalStorage Size">
-          <i data-lucide="hard-drive" class="inline w-3.5 h-3.5 text-indigo-300"></i> <span id="storage">0.0 KB</span>
-        </button>
-
-        <button type="button" onclick="togglePresentationMode()" class="hide-in-presentation bg-indigo-600 hover:bg-indigo-500 text-xs px-3 py-2 rounded-lg font-medium">
-          <i data-lucide="presentation" class="inline w-4 h-4"></i> MD View
-        </button>
-
-        <button type="button" onclick="backupJSON()" class="hide-in-presentation bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs px-3 py-2 rounded-lg font-medium" title="Download JSON Backup">
-          <i data-lucide="download" class="inline w-3.5 h-3.5 text-emerald-400"></i> Backup
-        </button>
+<!-- MD Office Meeting Navigation -->
+<button
+  type="button"
+  class="bg-orange-600 hover:bg-orange-500 text-white text-xs px-3 py-2 rounded-lg font-semibold"
+  onclick="window.location.href='/MD_Office_Meeting%20(pro).html'"
+  title="Go to MD Office Meeting"
+>
+  <i data-lucide="calendar-days" class="inline w-3.5 h-3.5"></i>
+  MD Office Meeting
+</button>
 
         <label class="hide-in-presentation bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs px-3 py-2 rounded-lg font-medium cursor-pointer" title="Restore JSON Backup">
           <i data-lucide="upload" class="inline w-3.5 h-3.5 text-sky-400"></i> Restore

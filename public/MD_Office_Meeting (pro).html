@@ -7285,7 +7285,7 @@ fetch('/api/me', {
         updateStorage();
         render();
 
-        toast('MD Meeting data synchronized.');
+        showToast('MD Meeting data synchronized.');
       }
     } catch (error) {
       console.error('MD Meeting live sync failed:', error);
